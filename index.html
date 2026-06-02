@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5">
+  <title>🦫 CapySwap · Менялки для капибар</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: linear-gradient(145deg, #2b5a3a 0%, #1e3b28 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Fredoka', system-ui, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+    .game-container {
+      background: rgba(255, 248, 235, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 60px 60px 50px 50px;
+      padding: 20px 25px 30px;
+      box-shadow: 0 30px 45px rgba(0, 0, 0, 0.5), inset 0 2px 10px rgba(255, 255, 200, 0.6);
+      border: 2px solid #d4a373;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 520px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #4a2c1a;
+      text-shadow: 2px 2px 0 #f5e7d3;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    /* ----- НАРИСОВАННАЯ КАПИБАРА (CSS ART) ----- */
+    .capybara-art {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 10px 8px rgba(0,0,0,0.3));
+      transition: transform 0.2s ease;
+    }
+    .capy {
+      position: relative;
+      width: 130px;
+      height: 100px;
+    }
+    /* Тело */
+    .body {
+      position: absolute;
+      bottom: 0;
+      left: 15px;
+      width: 100px;
+      height: 70px;
+      background: #8B5E3C;
+      border-radius: 50% 50% 45% 45%;
+      background: radial-gradient(ellipse at 30% 30%, #b07d4a, #6b4a2c);
+      box-shadow: inset 0 -8px 0 rgba(0,0,0,0.2);
+    }
+    /* Голова */
+    .head {
+      position: absolute;
+      top: 5px;
+      left: 30px;
+      width: 70px;
+      height: 60px;
+      background: #9c6e46;
+      border-radius: 50% 50% 40% 40%;
+      background: radial-gradient(circle at 40% 35%, #c28b55, #7a542f);
+      box-shadow: inset 0 -6px 0 rgba(0,0,0,0.15);
+    }
+    /* Уши */
+    .ear {
+      position: absolute;
+      width: 20px;
+      height: 18px;
+      background: #5e3a1a;
+      border-radius: 60% 60% 30% 30%;
+      top: 12px;
+      background: #7b4f2c;
+    }
+    .ear.left {
+      left: 32px;
+      transform: rotate(-15deg);
+    }
+    .ear.right {
+      right: 22px;
+      transform: rotate(15deg);
+    }
+    /* Мордочка */
+    .snout {
+      position: absolute;
+      width: 35px;
+      height: 25px;
+      background: #dbb07b;
+      border-radius: 45% 45% 50% 50%;
+      bottom: 12px;
+      left: 48px;
+      background: #e7c89b;
+      box-shadow: inset 0 3px 4px rgba(0,0,0,0.1);
+    }
+    /* Нос */
+    .nose {
+      position: absolute;
+      width: 14px;
+      height: 10px;
+      background: #2e1e0f;
+      border-radius: 50%;
+      top: 25px;
+      left: 58px;
+      background: #3a2816;
+      box-shadow: 0 0 0 2px #1f1407;
+    }
+    /* Глаза (меняются по эмоциям) */
+    .eye {
+      position: absolute;
+      width: 10px;
+      height: 12px;
+      background: #1e1e1e;
+      border-radius: 50%;
+      top: 28px;
+      background: #222;
+      transition: all 0.2s;
+    }
+    .eye.left {
+      left: 42px;
+    }
+    .eye.right {
+      right: 42px;
+    }
+    .eye::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+    }
+    /* Лапки */
+    .leg {
+      position: absolute;
+      bottom: 2px;
+      width: 18px;
+      height: 16px;
+      background: #5d3e25;
+      border-radius: 40% 40% 30% 30%;
+      background: #694a2c;
+    }
+    .leg.front-left {
+      left: 28px;
+    }
+    .leg.front-right {
+      right: 28px;
+    }
+    /* Эмоции: грустная капибара меняет внешний вид */
+    .capy.sad .eye {
+      height: 6px;
+      border-radius: 0;
+      background: #1e1e1e;
+      transform: translateY(3px);
+    }
+    .capy.sad .eye::after {
+      opacity: 0.3;
+      width: 3px;
+      height: 3px;
+    }
+    .capy.happy .eye {
+      height: 12px;
+      background: #2c2c2c;
+    }
+    /* ----- игровая панель ----- */
+    .score-panel {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eedcc8;
+      padding: 14px 18px;
+      border-radius: 100px;
+      margin: 10px 0 16px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: #3b2b1f;
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.2);
+      border: 1px solid #b08968;
+    }
+    .score-box {
+      background: #fefae0;
+      padding: 8px 20px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 0 #b08968;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #ac7339;
+      padding: 18px;
+      border-radius: 45px;
+      box-shadow: inset 0 0 0 6px #7c522b, 0 18px 25px rgba(0,0,0,0.5);
+      margin-bottom: 20px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+    .cell {
+      background: #f9e4b7;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      cursor: pointer;
+      transition: 0.1s ease;
+      box-shadow: 0 5px 0 #bb8b5c, inset 0 -3px 0 rgba(0,0,0,0.2);
+      user-select: none;
+      aspect-ratio: 1 / 1;
+    }
+    .cell.selected {
+      box-shadow: 0 0 0 5px #ffd966, 0 5px 0 #b68b5c;
+      transform: scale(0.96);
+      filter: brightness(1.2);
+    }
+    .actions {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .btn {
+      background: #f5e1c0;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #3d2b18;
+      box-shadow: 0 5px 0 #b08968, 0 4px 10px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: 0.1s linear;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #cf9f6e;
+    }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8b5e3c, 0 6px 10px rgba(0,0,0,0.2);
+    }
+    .btn.special {
+      background: #ffe5b9;
+      border-color: #cb8b4a;
+    }
+    .message {
+      margin-top: 12px;
+      font-weight: 600;
+      color: #5c3b1f;
+      min-height: 28px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <h1>
+    <span>🦫</span> CapySwap <span>🔄</span>
+  </h1>
+
+  <!-- НАРИСОВАННАЯ КАПИБАРА CSS -->
+  <div class="capybara-art" id="capyArtContainer">
+    <div class="capy" id="cssCapy">
+      <div class="ear left"></div>
+      <div class="ear right"></div>
+      <div class="head">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="snout"></div>
+        <div class="nose"></div>
+      </div>
+      <div class="body"></div>
+      <div class="leg front-left"></div>
+      <div class="leg front-right"></div>
+    </div>
+  </div>
+
+  <div class="score-panel">
+    <div class="score-box"><span>⭐</span> <span id="scoreDisplay">0</span></div>
+    <div class="score-box"><span>😢</span> <span id="sadCountDisplay">0</span></div>
+  </div>
+
+  <div class="board" id="gameBoard"></div>
+
+  <div class="actions">
+    <button class="btn" id="cheerBtn"><span>😊</span> Развеселить (5 очков)</button>
+    <button class="btn special" id="dogBtn"><span>🐕</span> Собака-разрушитель</button>
+  </div>
+  <div class="message" id="messageBox">Выбери двух соседних капибар</div>
+</div>
+
+<script>
+  (function() {
+    // ---------- НАСТРОЙКИ ----------
+    const ROWS = 4;
+    const COLS = 4;
+    // Эмоции и цвета капибар (эмодзи + тип)
+    const TYPES = [
+      { emoji: '🦫', color: 'brown', mood: 'neutral' },
+      { emoji: '😊', color: 'orange', mood: 'happy' },
+      { emoji: '😢', color: 'blue', mood: 'sad' },
+      { emoji: '😡', color: 'red', mood: 'angry' },
+      { emoji: '😴', color: 'purple', mood: 'sleepy' }
+    ];
+
+    // Состояние игры
+    let board = [];
+    let selectedRow = -1, selectedCol = -1;
+    let score = 0;
+    let sadCountOnBoard = 0;
+    let gameBoardElement = document.getElementById('gameBoard');
+    let scoreDisplay = document.getElementById('scoreDisplay');
+    let sadCountDisplay = document.getElementById('sadCountDisplay');
+    let messageBox = document.getElementById('messageBox');
+    let cssCapy = document.getElementById('cssCapy');
+
+    // ---------- ЗВУКИ ----------
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.1) {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {
+        // тихо
+      }
+    }
+
+    function playSwapSound() {
+      playTone(400, 0.1, 'square', 0.08);
+    }
+
+    function playMatchSound() {
+      playTone(600, 0.15, 'sine', 0.12);
+      setTimeout(() => playTone(800, 0.15, 'sine', 0.12), 100);
+    }
+
+    function playSadBonusSound() {
+      playTone(300, 0.2, 'sawtooth', 0.1);
+      setTimeout(() => playTone(500, 0.2, 'sawtooth', 0.1), 150);
+    }
+
+    function playDogSound() {
+      playTone(200, 0.3, 'square', 0.2);
+      setTimeout(() => playTone(150, 0.3, 'square', 0.2), 200);
+    }
+
+    function playCheerSound() {
+      playTone(700, 0.1, 'sine', 0.15);
+      setTimeout(() => playTone(900, 0.1, 'sine', 0.15), 80);
+      setTimeout(() => playTone(1100, 0.1, 'sine', 0.15), 160);
+    }
+
+    // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+    function getRandomType() {
+      return TYPES[Math.floor(Math.random() * TYPES.length)];
+    }
+
+    // Создать случайную капибару
+    function createRandomCapy() {
+      return { ...getRandomType() };
+    }
+
+    // Инициализация доски
+    function initBoard() {
+      board = [];
+      for (let r = 0; r < ROWS; r++) {
+        let row = [];
+        for (let c = 0; c < COLS; c++) {
+          row.push(createRandomCapy());
+        }
+        board.push(row);
+      }
+      // Убираем начальные совпадения, чтобы поле было чистым (простой цикл)
+      removeInitialMatches();
+      updateSadCount();
+      selectedRow = -1;
+      selectedCol = -1;
+      renderBoard();
+    }
+
+    // Проверка и удаление начальных линий (без начисления очков)
+    function removeInitialMatches() {
+      let matches = findAllMatches();
+      while (matches.length > 0) {
+        for (let match of matches) {
+          const { r, c } = match;
+          board[r][c] = createRandomCapy();
+        }
+        matches = findAllMatches();
+      }
+    }
+
+    // Поиск всех совпадений (строки и столбцы)
+    function findAllMatches() {
+      const matched = new Set();
+      // Горизонтальные
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS - 2; c++) {
+          const type = board[r][c].mood;
+          if (type === board[r][c+1].mood && type === board[r][c+2].mood) {
+            matched.add(`${r},${c}`);
+            matched.add(`${r},${c+1}`);
+            matched.add(`${r},${c+2}`);
+          }
+        }
+      }
+      // Вертикальные
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS - 2; r++) {
+          const type = board[r][c].mood;
+          if (type === board[r+1][c].mood && type === board[r+2][c].mood) {
+            matched.add(`${r},${c}`);
+            matched.add(`${r+1},${c}`);
+            matched.add(`${r+2},${c}`);
+          }
+        }
+      }
+      return Array.from(matched).map(coord => {
+        const [r, c] = coord.split(',').map(Number);
+        return { r, c };
+      });
+    }
+
+    // Подсчёт грустных капибар на поле
+    function countSad() {
+      let count = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (board[r][c].mood === 'sad') count++;
+        }
+      }
+      return count;
+    }
+
+    function updateSadCount() {
+      sadCountOnBoard = countSad();
+      sadCountDisplay.textContent = sadCountOnBoard;
+      updateCapybaraArt();
+    }
+
+    // Обновление эмоции CSS-капибары
+    function updateCapybaraArt() {
+      if (!cssCapy) return;
+      cssCapy.classList.remove('sad', 'happy');
+      if (sadCountOnBoard >= 6) {
+        cssCapy.classList.add('sad');
+      } else if (score > 30) {
+        cssCapy.classList.add('happy');
+      }
+    }
+
+    // Обновить счёт
+    function updateScore(points) {
+      score += points;
+      if (score < 0) score = 0;
+      scoreDisplay.textContent = score;
+      updateCapybaraArt();
+    }
+
+    // Замена совпавших и гравитация + новые капибары
+    function processMatchesAndRefill() {
+      let matches = findAllMatches();
+      let totalRemoved = 0;
+      let sadBonus = 0;
+
+      while (matches.length > 0) {
+        // Считаем грустных в удаляемых
+        for (let match of matches) {
+          const { r, c } = match;
+          if (board[r][c].mood === 'sad') sadBonus++;
+          board[r][c] = null; // помечаем
+          totalRemoved++;
+        }
+
+        // Гравитация: сдвигаем вниз
+        for (let c = 0; c < COLS; c++) {
+          let columnValues = [];
+          for (let r = 0; r < ROWS; r++) {
+            if (board[r][c] !== null) {
+              columnValues.push(board[r][c]);
+            }
+          }
+          // Заполняем недостающие сверху новыми
+          while (columnValues.length < ROWS) {
+            columnValues.unshift(createRandomCapy());
+          }
+          for (let r = 0; r < ROWS; r++) {
+            board[r][c] = columnValues[r];
+          }
+        }
+
+        matches = findAllMatches();
+      }
+
+      // Начисление очков: базовые + бонус за грустных
+      let basePoints = totalRemoved * 10;
+      let extraSadPoints = sadBonus * 15; // капибара-бонус
+      let earned = basePoints + extraSadPoints;
+      updateScore(earned);
+      updateSadCount();
+
+      if (totalRemoved > 0) {
+        messageBox.textContent = `+${earned} очков! ${sadBonus > 0 ? '🎭 Бонус за грустных!' : ''}`;
+        // Звук совпадения
+        playMatchSound();
+        if (sadBonus > 0) {
+          playSadBonusSound();
+        }
+      }
+      renderBoard();
+    }
+
+    // Попытка поменять местами
+    function trySwap(r1, c1, r2, c2) {
+      // Меняем местами
+      [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+      
+      // Проверяем, есть ли совпадения
+      if (findAllMatches().length > 0) {
+        // Успешный ход
+        playSwapSound();
+        processMatchesAndRefill();
+        return true;
+      } else {
+        // Отмена обмена
+        [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+        messageBox.textContent = '❌ Нет комбинации, попробуй другую';
+        renderBoard();
+        return false;
+      }
+    }
+
+    // Проверка соседства
+    function areAdjacent(r1, c1, r2, c2) {
+      return (Math.abs(r1 - r2) + Math.abs(c1 - c2)) === 1;
+    }
+
+    // Обработчик клика по ячейке
+    function cellClickHandler(row, col) {
+      if (selectedRow === -1 || selectedCol === -1) {
+        // Выбор первой капибары
+        selectedRow = row;
+        selectedCol = col;
+        renderBoard();
+        messageBox.textContent = 'Выбери соседнюю капибару для обмена';
+        return;
+      }
+
+      // Уже выбрана одна
+      const sRow = selectedRow, sCol = selectedCol;
+      
+      if (sRow === row && sCol === col) {
+        // Снять выделение
+        selectedRow = -1;
+        selectedCol = -1;
+        renderBoard();
+        messageBox.textContent = 'Выбор отменён';
+        return;
+      }
+
+      if (!areAdjacent(sRow, sCol, row, col)) {
+        messageBox.textContent = '⛔ Можно менять только соседних!';
+        selectedRow = -1;
+        selectedCol = -1;
+        renderBoard();
+        return;
+      }
+
+      // Попытка обмена
+      const success = trySwap(sRow, sCol, row, col);
+      selectedRow = -1;
+      selectedCol = -1;
+      if (!success) {
+        // сообщение уже внутри
+      }
+    }
+
+    // Действие "Развеселить" — тратим очки, превращаем грустных в случайных
+    function cheerUp() {
+      if (score < 5) {
+        messageBox.textContent = '😢 Недостаточно очков (нужно 5)';
+        return;
+      }
+      let changed = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (board[r][c].mood === 'sad') {
+            // Меняем на не грустную случайную
+            let newType;
+            do {
+              newType = getRandomType();
+            } while (newType.mood === 'sad');
+            board[r][c] = { ...newType };
+            changed++;
+          }
+        }
+      }
+      if (changed === 0) {
+        messageBox.textContent = 'Нет грустных капибар, чтобы развеселить';
+        return;
+      }
+      updateScore(-5);
+      updateSadCount();
+      renderBoard();
+      messageBox.textContent = `✨ Развеселили ${changed} капибар! -5 очков`;
+      playCheerSound();
+      // Проверка, не появились ли совпадения после замены (опционально, но весело)
+      if (findAllMatches().length > 0) {
+        setTimeout(() => {
+          processMatchesAndRefill();
+        }, 50);
+      }
+    }
+
+    // Собака-разрушитель: перемешивает всё поле
+    function dogDestroys() {
+      // Собираем всех капибар в массив, перемешиваем
+      let flat = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          flat.push(board[r][c]);
+        }
+      }
+      // Фишер-Йетс
+      for (let i = flat.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flat[i], flat[j]] = [flat[j], flat[i]];
+      }
+      // Заполняем обратно
+      let idx = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          board[r][c] = flat[idx++];
+        }
+      }
+      selectedRow = -1;
+      selectedCol = -1;
+      updateSadCount();
+      renderBoard();
+      messageBox.textContent = '🐕 Собака ворвалась и всё перемешала!';
+      playDogSound();
+      // После перемешивания могут быть совпадения — обработаем
+      if (findAllMatches().length > 0) {
+        setTimeout(() => {
+          processMatchesAndRefill();
+        }, 200);
+      }
+    }
+
+    // Рендер доски
+    function renderBoard() {
+      gameBoardElement.innerHTML = '';
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if (selectedRow === r && selectedCol === c) {
+            cell.classList.add('selected');
+          }
+          cell.textContent = board[r][c].emoji;
+          cell.addEventListener('click', (function(row, col) {
+            return function() { cellClickHandler(row, col); };
+          })(r, c));
+          gameBoardElement.appendChild(cell);
+        }
+      }
+    }
+
+    // Привязка кнопок
+    document.getElementById('cheerBtn').addEventListener('click', cheerUp);
+    document.getElementById('dogBtn').addEventListener('click', dogDestroys);
+
+    // Старт
+    initBoard();
+    updateScore(0); // чтобы обновить отображение и эмоцию
+    messageBox.textContent = 'Меняй соседних капибар! 🦫';
+  })();
+</script>
+</body>
+</html>
